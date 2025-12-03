@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Import existing portfolio styles */
+@import "../styles/styles.css";
+@import "../styles/portfolio.css";
+@import "../styles/gallery.css";
+@import "../styles/skill-pages.css";
