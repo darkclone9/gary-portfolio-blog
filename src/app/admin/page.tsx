@@ -1,9 +1,9 @@
 "use client";
 
-import { useSession, signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 interface Post {
   id: string;
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
           </Link>
           <h2>Admin Panel</h2>
         </div>
-        
+
         <nav className="sidebar-nav">
           <Link href="/admin" className="nav-item active">
             <i className="fas fa-home"></i>
@@ -282,6 +282,8 @@ export default function AdminDashboard() {
         .sidebar-nav {
           flex: 1;
           padding: 1rem 0;
+          display: flex;
+          flex-direction: column;
         }
 
         .nav-item {
@@ -292,6 +294,7 @@ export default function AdminDashboard() {
           color: rgba(255, 255, 255, 0.6);
           text-decoration: none;
           transition: all 0.2s ease;
+          white-space: nowrap;
         }
 
         .nav-item:hover,
@@ -552,4 +555,3 @@ export default function AdminDashboard() {
     </div>
   );
 }
-
