@@ -124,27 +124,27 @@ function HeroSection({ isAnimationPaused, toggleAnimation }: { isAnimationPaused
             <div className="skill-category">
               <h3>Design Tools</h3>
               <div className="skill-icons">
-                <Link href="/skills/illustrator" className="skill-badge adobe" data-skill="illustrator"><i className="fab fa-adobe" aria-hidden="true"></i>Illustrator</Link>
-                <Link href="/skills/photoshop" className="skill-badge adobe" data-skill="photoshop"><i className="fab fa-adobe" aria-hidden="true"></i>Photoshop</Link>
-                <Link href="/skills/after-effects" className="skill-badge adobe" data-skill="after-effects"><i className="fab fa-adobe" aria-hidden="true"></i>After Effects</Link>
-                <Link href="/skills/premiere-pro" className="skill-badge adobe" data-skill="premiere-pro"><i className="fab fa-adobe" aria-hidden="true"></i>Premiere Pro</Link>
-                <Link href="/skills/indesign" className="skill-badge adobe" data-skill="indesign"><i className="fab fa-adobe" aria-hidden="true"></i>InDesign</Link>
+                <Link href="/skills/illustrator.html" className="skill-badge adobe" data-skill="illustrator"><i className="fab fa-adobe" aria-hidden="true"></i>Illustrator</Link>
+                <Link href="/skills/photoshop.html" className="skill-badge adobe" data-skill="photoshop"><i className="fab fa-adobe" aria-hidden="true"></i>Photoshop</Link>
+                <Link href="/skills/after-effects.html" className="skill-badge adobe" data-skill="after-effects"><i className="fab fa-adobe" aria-hidden="true"></i>After Effects</Link>
+                <Link href="/skills/premiere-pro.html" className="skill-badge adobe" data-skill="premiere-pro"><i className="fab fa-adobe" aria-hidden="true"></i>Premiere Pro</Link>
+                <Link href="/skills/indesign.html" className="skill-badge adobe" data-skill="indesign"><i className="fab fa-adobe" aria-hidden="true"></i>InDesign</Link>
               </div>
             </div>
             <div className="skill-category">
               <h3>Technical Skills</h3>
               <div className="skill-icons">
-                <Link href="/skills/python" className="skill-badge code" data-skill="python"><i className="fab fa-python" aria-hidden="true"></i>Python</Link>
-                <Link href="/skills/html-css" className="skill-badge code" data-skill="html-css"><i className="fab fa-html5" aria-hidden="true"></i>HTML/CSS</Link>
-                <Link href="/skills/java" className="skill-badge code" data-skill="java"><i className="fab fa-java" aria-hidden="true"></i>Java</Link>
+                <Link href="/skills/python.html" className="skill-badge code" data-skill="python"><i className="fab fa-python" aria-hidden="true"></i>Python</Link>
+                <Link href="/skills/html-css.html" className="skill-badge code" data-skill="html-css"><i className="fab fa-html5" aria-hidden="true"></i>HTML/CSS</Link>
+                <Link href="/skills/java.html" className="skill-badge code" data-skill="java"><i className="fab fa-java" aria-hidden="true"></i>Java</Link>
               </div>
             </div>
             <div className="skill-category">
               <h3>Creative Abilities</h3>
               <div className="skill-icons">
-                <Link href="/skills/photography" className="skill-badge creative" data-skill="photography"><i className="fas fa-camera" aria-hidden="true"></i>Photography</Link>
-                <Link href="/skills/videography" className="skill-badge creative" data-skill="videography"><i className="fas fa-video" aria-hidden="true"></i>Videography</Link>
-                <Link href="/skills/music-composition" className="skill-badge creative" data-skill="music"><i className="fas fa-music" aria-hidden="true"></i>Music Composition</Link>
+                <Link href="/skills/photography.html" className="skill-badge creative" data-skill="photography"><i className="fas fa-camera" aria-hidden="true"></i>Photography</Link>
+                <Link href="/skills/videography.html" className="skill-badge creative" data-skill="videography"><i className="fas fa-video" aria-hidden="true"></i>Videography</Link>
+                <Link href="/skills/music-composition.html" className="skill-badge creative" data-skill="music"><i className="fas fa-music" aria-hidden="true"></i>Music Composition</Link>
               </div>
             </div>
           </div>
