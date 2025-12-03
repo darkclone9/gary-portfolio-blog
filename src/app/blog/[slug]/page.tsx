@@ -45,7 +45,8 @@ export default function BlogPostPage() {
         return;
       }
       const data = await response.json();
-      setPost(data.post);
+      // API returns post directly or wrapped in { post }
+      setPost(data.post || data);
     } catch (err) {
       setError("Failed to load post");
     } finally {
