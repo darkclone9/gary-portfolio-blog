@@ -1,9 +1,13 @@
 "use client";
 
+import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function Home() {
+  const { data: session } = useSession();
+  const router = useRouter();
   const [isAnimationPaused, setIsAnimationPaused] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNavScrolled, setIsNavScrolled] = useState(false);
@@ -25,6 +29,18 @@ export default function Home() {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
+  const handleLoginClick = () => {
+    if (session) {
+      router.push("/admin");
+    } else {
+      router.push("/login");
+    }
+  };
+
+  const handleLogout = () => {
+    signOut({ callbackUrl: "/" });
+  };
+
   return (
     <>
       <nav className={`navbar ${isNavScrolled ? "scrolled" : ""}`} role="navigation" aria-label="Main navigation">
@@ -40,7 +56,18 @@ export default function Home() {
             <div className="profile-img" title="Gary's Profile" aria-label="Gary's profile avatar">G</div>
           </div>
           <div className="nav-actions">
-            <button className="login-btn" aria-label="Login to your account">Login</button>
+            {session ? (
+              <>
+                <button className="login-btn admin-btn" onClick={() => router.push("/admin")} aria-label="Go to admin dashboard">
+                  <i className="fas fa-cog" aria-hidden="true"></i> Admin
+                </button>
+                <button className="login-btn logout-btn" onClick={handleLogout} aria-label="Logout">
+                  <i className="fas fa-sign-out-alt" aria-hidden="true"></i>
+                </button>
+              </>
+            ) : (
+              <button className="login-btn" onClick={handleLoginClick} aria-label="Login to your account">Login</button>
+            )}
             <div className="social-icons" role="list" aria-label="Social media links">
               <a href="#" className="social-icon" aria-label="View notifications" title="Notifications" role="listitem">
                 <i className="fas fa-bell" aria-hidden="true"></i>
@@ -158,7 +185,59 @@ function HeroSection({ isAnimationPaused, toggleAnimation }: { isAnimationPaused
   );
 }
 
+interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  featured_image: string | null;
+  category_name: string | null;
+  tags: string[];
+  views: number;
+  likes: number;
+  published_at: string;
+}
+
 function FeaturedProjectsSection() {
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const fetchPosts = async () => {
+    try {
+      const response = await fetch("/api/posts?limit=3&status=published");
+      if (response.ok) {
+        const data = await response.json();
+        setPosts(data.posts || []);
+      }
+    } catch (error) {
+      console.error("Error fetching posts:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatViews = (views: number) => {
+    if (views >= 1000) {
+      return `${(views / 1000).toFixed(1)}K`;
+    }
+    return views.toString();
+  };
+
+  const getCategoryClass = (category: string | null) => {
+    const categoryMap: Record<string, string> = {
+      "Design": "adobe",
+      "Development": "code",
+      "Photography": "adobe",
+      "Videography": "adobe",
+      "Music": "code",
+    };
+    return categoryMap[category || ""] || "adobe";
+  };
+
   return (
     <section id="featured-projects" className="featured-projects-section" aria-labelledby="featured-projects-title">
       <div className="animated-background" aria-hidden="true" role="presentation">
@@ -180,63 +259,101 @@ function FeaturedProjectsSection() {
           <p className="section-subtitle">Showcasing my best creative work and technical expertise</p>
         </div>
         <div className="projects-grid fade-in-element">
-          <article className="project-card">
-            <div className="project-image">
-              <div className="project-overlay">
-                <div className="project-tools">
-                  <span className="tool-tag adobe">Illustrator</span>
-                  <span className="tool-tag adobe">Photoshop</span>
+          {loading ? (
+            <div className="loading-posts">
+              <i className="fas fa-spinner fa-spin"></i>
+              <p>Loading posts...</p>
+            </div>
+          ) : posts.length > 0 ? (
+            posts.map((post) => (
+              <article key={post.id} className="project-card">
+                <div className="project-image" style={post.featured_image ? { backgroundImage: `url(${post.featured_image})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}>
+                  <div className="project-overlay">
+                    <div className="project-tools">
+                      {post.category_name && (
+                        <span className={`tool-tag ${getCategoryClass(post.category_name)}`}>{post.category_name}</span>
+                      )}
+                      {post.tags && post.tags.slice(0, 1).map((tag, index) => (
+                        <span key={index} className="tool-tag code">{tag}</span>
+                      ))}
+                    </div>
+                    <Link href={`/blog/${post.slug}`} className="project-link">
+                      <i className="fas fa-external-link-alt" aria-hidden="true"></i>Read More
+                    </Link>
+                  </div>
                 </div>
-                <Link href="/portfolio" className="project-link"><i className="fas fa-external-link-alt" aria-hidden="true"></i>View Project</Link>
-              </div>
-            </div>
-            <div className="project-content">
-              <h3 className="project-title">Brand Identity Design</h3>
-              <p className="project-description">Complete visual identity system for a modern tech startup, including logo design, color palette, and brand guidelines.</p>
-              <div className="project-stats">
-                <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> 2.5K views</span>
-                <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> 180 likes</span>
-              </div>
-            </div>
-          </article>
-          <article className="project-card">
-            <div className="project-image">
-              <div className="project-overlay">
-                <div className="project-tools">
-                  <span className="tool-tag adobe">After Effects</span>
-                  <span className="tool-tag adobe">Premiere Pro</span>
+                <div className="project-content">
+                  <h3 className="project-title">{post.title}</h3>
+                  <p className="project-description">{post.excerpt || "Click to read more..."}</p>
+                  <div className="project-stats">
+                    <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> {formatViews(post.views)} views</span>
+                    <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> {post.likes} likes</span>
+                  </div>
                 </div>
-                <Link href="/portfolio/video-projects" className="project-link"><i className="fas fa-play" aria-hidden="true"></i>Watch Demo</Link>
-              </div>
-            </div>
-            <div className="project-content">
-              <h3 className="project-title">Motion Graphics Animation</h3>
-              <p className="project-description">Dynamic animated explainer video combining 2D graphics, typography, and smooth transitions for product showcase.</p>
-              <div className="project-stats">
-                <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> 4.1K views</span>
-                <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> 320 likes</span>
-              </div>
-            </div>
-          </article>
-          <article className="project-card">
-            <div className="project-image">
-              <div className="project-overlay">
-                <div className="project-tools">
-                  <span className="tool-tag code">HTML/CSS</span>
-                  <span className="tool-tag code">JavaScript</span>
+              </article>
+            ))
+          ) : (
+            <>
+              {/* Fallback static content when no posts exist */}
+              <article className="project-card">
+                <div className="project-image">
+                  <div className="project-overlay">
+                    <div className="project-tools">
+                      <span className="tool-tag adobe">Illustrator</span>
+                      <span className="tool-tag adobe">Photoshop</span>
+                    </div>
+                    <Link href="/portfolio" className="project-link"><i className="fas fa-external-link-alt" aria-hidden="true"></i>View Project</Link>
+                  </div>
                 </div>
-                <Link href="/portfolio" className="project-link"><i className="fas fa-code" aria-hidden="true"></i>View Code</Link>
-              </div>
-            </div>
-            <div className="project-content">
-              <h3 className="project-title">Interactive Web Portfolio</h3>
-              <p className="project-description">Responsive portfolio website with modern animations, optimized performance, and seamless user experience.</p>
-              <div className="project-stats">
-                <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> 1.8K views</span>
-                <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> 95 likes</span>
-              </div>
-            </div>
-          </article>
+                <div className="project-content">
+                  <h3 className="project-title">Brand Identity Design</h3>
+                  <p className="project-description">Complete visual identity system for a modern tech startup, including logo design, color palette, and brand guidelines.</p>
+                  <div className="project-stats">
+                    <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> 2.5K views</span>
+                    <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> 180 likes</span>
+                  </div>
+                </div>
+              </article>
+              <article className="project-card">
+                <div className="project-image">
+                  <div className="project-overlay">
+                    <div className="project-tools">
+                      <span className="tool-tag adobe">After Effects</span>
+                      <span className="tool-tag adobe">Premiere Pro</span>
+                    </div>
+                    <Link href="/portfolio/video-projects" className="project-link"><i className="fas fa-play" aria-hidden="true"></i>Watch Demo</Link>
+                  </div>
+                </div>
+                <div className="project-content">
+                  <h3 className="project-title">Motion Graphics Animation</h3>
+                  <p className="project-description">Dynamic animated explainer video combining 2D graphics, typography, and smooth transitions for product showcase.</p>
+                  <div className="project-stats">
+                    <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> 4.1K views</span>
+                    <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> 320 likes</span>
+                  </div>
+                </div>
+              </article>
+              <article className="project-card">
+                <div className="project-image">
+                  <div className="project-overlay">
+                    <div className="project-tools">
+                      <span className="tool-tag code">HTML/CSS</span>
+                      <span className="tool-tag code">JavaScript</span>
+                    </div>
+                    <Link href="/portfolio" className="project-link"><i className="fas fa-code" aria-hidden="true"></i>View Code</Link>
+                  </div>
+                </div>
+                <div className="project-content">
+                  <h3 className="project-title">Interactive Web Portfolio</h3>
+                  <p className="project-description">Responsive portfolio website with modern animations, optimized performance, and seamless user experience.</p>
+                  <div className="project-stats">
+                    <span className="stat"><i className="fas fa-eye" aria-hidden="true"></i> 1.8K views</span>
+                    <span className="stat"><i className="fas fa-heart" aria-hidden="true"></i> 95 likes</span>
+                  </div>
+                </div>
+              </article>
+            </>
+          )}
         </div>
         <div className="section-cta fade-in-element">
           <Link href="/portfolio" className="cta-button primary"><i className="fas fa-folder-open" aria-hidden="true"></i>VIEW ALL PROJECTS</Link>
